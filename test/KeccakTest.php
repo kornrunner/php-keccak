@@ -21,6 +21,11 @@ class KeccakTest extends TestCase
         self::$x64->setAccessible(true);
     }
 
+    public static function tearDownAfterClass(): void {
+        self::$x64->setValue(null, PHP_INT_SIZE === 8);
+        parent::tearDownAfterClass();
+    }
+
     /**
      * @dataProvider hash
      */
@@ -49,7 +54,10 @@ class KeccakTest extends TestCase
                 ['The quick brown fox jumps over the lazy dog', 'd135bb84d0439dbac432247ee573a23ea7d3c9deb2a968eb31d47c4fb45f1ef4422d6c531b5b9bd6f449ebcc449ea94d0a8f05f62130fda612da53c79659f609'],
                 ['The quick brown fox jumps over the lazy dog.','ab7192d2b11f51c7dd744e7b3441febf397ca07bf812cceae122ca4ded6387889064f8db9230f173f6d1ab6e24b6e50f065b039f799f5592360a6558eb52d760'],
                 [hex2bin(self::SHORT), '4b39d3da5bcdf4d9b769015995644311c14c435bf72b1009d6dd71b01a63b97cfb596418e8e42342d117e07471a8914314ba7b0e264dadf0cea381868cbd43d1'],
-                [hex2bin(self::LONG), '81950e7096d31d4f22e3db71cac725bf59e81af54c7ca9e6aeee71c010fc5467466312a01aa5c137cfb140646941556796f612c9351268737c7e9a2b9631d1fa']
+                [hex2bin(self::LONG), '81950e7096d31d4f22e3db71cac725bf59e81af54c7ca9e6aeee71c010fc5467466312a01aa5c137cfb140646941556796f612c9351268737c7e9a2b9631d1fa'],
+                [str_repeat('a', 71), 'a57dce7da8ec781665705f3d69310beaaa5b0cae0c9c34c9b1c5b7238bbd2ce385bbe2f37694d2b8e9a55eb889eecb80d74ff4f9086067b47fd3f43c16c0b506'],
+                [str_repeat('a', 72), '4cb1cecbc96415025c7a9d6fb89f82a8482773fd9664c378691a05323ff4700fa3e60414e6064814f98b36a61a87f62dffa7c56a2371355868dd37b8a654cf50'],
+                [str_repeat('a', 73), '2bc203eacdc544533b7e9da9c12f502e2e585716b1fa9cf8063df348f4bf20eeb3deca3383db498dd3055fbe02dda8176087f2deb439774680822dabb26a127f'],
             ]],
             /**
              * @see https://emn178.github.io/online-tools/keccak_384.html
@@ -62,6 +70,9 @@ class KeccakTest extends TestCase
                 [hex2bin(self::SHORT), '18422ac1d3a1e54bad876883d2d6dd65f65c1d5f33a7125cc4c186405a12ed64ba96672eedda8c5a6331d28683f488eb'],
                 [hex2bin(self::LONG), '6bff1c8405a3fe594e360e3bccea1ebcd509310dc79b9e45c263783d7a5dd662c6789b18bd567dbdda1554f5bee6a860'],
                 [hex2bin('E35780EB9799AD4C77535D4DDB683CF33EF367715327CF4C4A58ED9CBDCDD486F669F80189D549A9364FA82A51A52654EC721BB3AAB95DCEB4A86A6AFA93826DB923517E928F33E3FBA850D45660EF83B9876ACCAFA2A9987A254B137C6E140A21691E1069413848'), '9fb5700502e01926824f46e9f61894f9487dbcf8ae6217203c85606f975566539376d6239db04aef9bf48ca4f191a90b'],
+                [str_repeat('a', 103), '0adcac551e1efe3e58ad4b5a02826d56b700db7bd6b186757ec45535dbf7dad8922c0ddf021347ea32d7811c7d04c9b9'],
+                [str_repeat('a', 104), '046b5fa855358474135798585576fb1697c93ec257b26fac81a933f5a4391f90c80024ff6cc974b1a631c3c17985c9b6'],
+                [str_repeat('a', 105), '8ba281be643d509dfe3fe23f5e61252bcbcc308fe2d7b04e3364f69daaa28ac729003faed0842bcbc62a6633b14fb3fd'],
             ]],
              /**
              * @see https://emn178.github.io/online-tools/keccak_256.html
@@ -74,6 +85,9 @@ class KeccakTest extends TestCase
                 [hex2bin(self::SHORT), '0e32defa2071f0b5ac0e6a108b842ed0f1d3249712f58ee0ddf956fe332a5f95'],
                 [hex2bin(self::LONG), '348fb774adc970a16b1105669442625e6adaa8257a89effdb5a802f161b862ea'],
                 [hex2bin('9F2FCC7C90DE090D6B87CD7E9718C1EA6CB21118FC2D5DE9F97E5DB6AC1E9C10'), '24dd2ee02482144f539f810d2caa8a7b75d0fa33657e47932122d273c3f6f6d1'],
+                [str_repeat('a', 135), '34367dc248bbd832f4e3e69dfaac2f92638bd0bbd18f2912ba4ef454919cf446'],
+                [str_repeat('a', 136), 'a6c4d403279fe3e0af03729caada8374b5ca54d8065329a3ebcaeb4b60aa386e'],
+                [str_repeat('a', 137), 'd869f639c7046b4929fc92a4d988a8b22c55fbadb802c0c66ebcd484f1915f39'],
             ]],
              /**
              * @see https://emn178.github.io/online-tools/keccak_224.html
@@ -85,6 +99,9 @@ class KeccakTest extends TestCase
                 ['The quick brown fox jumps over the lazy dog.', 'c59d4eaeac728671c635ff645014e2afa935bebffdb5fbd207ffdeab'],
                 [hex2bin(self::SHORT), '5679cd509c5120af54795cf477149641cf27b2ebb6a5f90340704e57'],
                 [hex2bin(self::LONG), '5af56987ea9cf11fcd0eac5ebc14b037365e9b1123e31cb2dfc7929a'],
+                [str_repeat('a', 143), '4ffbc206e20a2f5bcc5737040986fb87ffcbb5fa1d966efb97a9405c'],
+                [str_repeat('a', 144), '99d8828ee581d57e7a50ace64e86abd4039ca559594bd8c02f2b84a9'],
+                [str_repeat('a', 145), '4123d51c87e364ba961486cef3e2a2b84ef19ca972c5f766d7952b6f'],
              ]],
         ];
     }
@@ -115,11 +132,17 @@ class KeccakTest extends TestCase
                 [hex2bin(self::LONG), '14236e75b9784df4f57935f945356cbe383fe513ed30286f91060759bcb0ef4b'],
                 ['The quick brown fox jumps over the lazy dog', 'f4202e3c5852f9182a0430fd8144f0a74b95e7417ecae17db0f8cfeed0e3e66e'],
                 ['The quick brown fox jumps over the lazy dof', '853f4538be0db9621a6cea659a06c1107b1f83f02b13d18297bd39d7411cf10c'],
+                [str_repeat('a', 167), '4f5c6c53ae8190a8ff8a55b2125d28703052d10278570960c2066a905d916c34'],
+                [str_repeat('a', 168), 'c22e11586c22b713bde373fce93314d76829de2c21d940a28eb659b8dec953a2'],
+                [str_repeat('a', 169), '09fc23f3acfd944380db0c7f5b1bde62d3a43c6e4c61ca9cb3dfee54904b36a8'],
             ]],
             [256, 512, [
                 ['', '46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762fd75dc4ddd8c0f200cb05019d67b592f6fc821c49479ab48640292eacb3b7c4be'],
                 [hex2bin(self::SHORT), '57119c4507f975ad0e9ea4f1166e5f9b590bf2671aaeb41d130d2c570bafc579b0b9ec485cc736a0a848bbc886cbaa79ffcd067ce64b3b410741ab011c544225'],
                 [hex2bin(self::LONG), '8a5199b4a7e133e264a86202720655894d48cff344a928cf8347f48379cef347dfc5bcffab99b27b1f89aa2735e23d30088ffa03b9edb02b9635470ab9f10389'],
+                [str_repeat('a', 135), '55b991ece1e567b6e7c2c714444dd201cd51f4f3832d08e1d26bebc63e07a3d7ddeed4a5aa6df7a15f89f2050566f75d9cf1a4dea4ed1f578df0985d5706d49e'],
+                [str_repeat('a', 136), '8fcc5a08f0a1f6827c9cf64ee8d16e0443106359ca6c8efd230759256f44996a703c7fa566b8308f7050f4c717418c5ef75f512d1ba01f4f1ff5984e1bc89efd'],
+                [str_repeat('a', 137), 'a44e1a438dad6273d540be65ee26386c59588efb09139dc086385d2db0c257821b522ae4b16246bcd0f4ef921a1883ccce79f29a70192e9085e9d282bc12b326'],
             ]],
         ];
     }
