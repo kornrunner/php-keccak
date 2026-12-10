@@ -135,12 +135,13 @@ final class Keccak
             ];
         }
 
-        self::keccakf64($st, self::KECCAK_ROUNDS);
-
         $out = '';
-        for ($i = 0; $i < 25; $i++) {
-            $out .= $t = pack('V*', $st[$i][1], $st[$i][0]);
-        }
+        do {
+            self::keccakf64($st, self::KECCAK_ROUNDS);
+            for ($i = 0; $i < $rsizw; $i++) {
+                $out .= pack('V*', $st[$i][1], $st[$i][0]);
+            }
+        } while (mb_strlen($out, self::ENCODING) < $outputlength / 8);
         $r = mb_substr($out, 0, intval($outputlength / 8), self::ENCODING);
 
         return $raw_output ? $r : bin2hex($r);
@@ -276,12 +277,13 @@ final class Keccak
             ];
         }
 
-        self::keccakf32($st, self::KECCAK_ROUNDS);
-
         $out = '';
-        for ($i = 0; $i < 25; $i++) {
-            $out .= $t = pack('v*', $st[$i][3],$st[$i][2], $st[$i][1], $st[$i][0]);
-        }
+        do {
+            self::keccakf32($st, self::KECCAK_ROUNDS);
+            for ($i = 0; $i < $rsizw; $i++) {
+                $out .= pack('v*', $st[$i][3], $st[$i][2], $st[$i][1], $st[$i][0]);
+            }
+        } while (mb_strlen($out, self::ENCODING) < $outputlength / 8);
         $r = mb_substr($out, 0, intval($outputlength / 8), self::ENCODING);
 
         return $raw_output ? $r: bin2hex($r);
@@ -304,6 +306,10 @@ final class Keccak
     public static function shake($in, int $security_level, int $outlen, bool $raw_output = false): string {
         if (!in_array($security_level, [128, 256], true)) {
             throw new Exception('Unsupported Keccak Shake security level.');
+        }
+
+        if ($outlen <= 0 || $outlen % 8 !== 0) {
+            throw new Exception('Unsupported Keccak Shake output length.');
         }
 
         return self::keccak($in, $security_level, $outlen, 0x1f, $raw_output);
